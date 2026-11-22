@@ -1,27 +1,49 @@
-# Cyber Range & CTF
+# CyberRangeCTF — Project 6: Cyber Range & CTF
 
-## Handige gegevens
+**Netwerk Experience 2026–2027**
 
-**container:**
-user: student
-passwd: student123
+## Wat is dit project?
 
-> Om container te starten als student
+Dit project is een CTF-omgeving op de Proxmox Smith-box als labo-omgeving voor studenten. Deze omgeving is een geïsoleerd netwerkdomein waarin teams van studenten live security-challenges kunnen uitvoeren onder volledige controle en monitoring van een lector/operator.
 
-`docker run -it --user student debian_modified:latest`
+De omgeving bestaat uit drie hoofdcomponenten:
 
-> Om uit de shell van de container the gaan
+1. **CTF-platform** — CTFd met een custom plugin voor multi-flag-challenges, bereikbaar via HTTPS op het devbit-netwerk met teamregistratie.
+2. **Geïsoleerde terminaltoegang** — SSH-gateway die elke student automatisch in de container van zijn eigen team plaatst.
+3. **CyberRange Controller** — Python-service die challenges lanceert, unieke flags genereert, de tijd bijhoudt, scoort, opschoont en via een noodstop onmiddellijk kan stoppen.
 
-Ctrl+p, Ctrl+q
+Alle challenges draaien in afgesloten containers: geen netwerk, minimale rechten, strenge resource-limits, en volledig herstelbaar via reset.
 
-> Om image op te slaan
+## Repositorystructuur
 
-`docker commit <container-id> debian_modified`
-
-> Om container te stoppen
-
-`docker stop <container-id>`
-
-> Om terug in draaiende container aan de shell te geraken
-
-`docker attach <container-id>`
+```
+.
+├── README.md
+├── docs/
+│   ├── 00-overzicht.md              ← projectdoel, scope, goals, mijlpalen
+│   ├── 01-projectfiche.md           ← vereisten, acceptatietests, milestones
+│   ├── 02-technisch.md              ← technische uitleg (architectuur, componenten, security)
+│   ├── 03-gebruik-en-incidenten.md  ← gebruik, draaiboek, incidenten, changes, herstel
+│   ├── 04-verantwoordelijkheden.md  ← rollen en componenteigenaarschap
+│   ├── 05-planning.md               ← milestones week 7–12
+│   ├── 06-werklog.md                ← log van uitgevoerde werkzaamheden
+│   ├── 07-evaluatie.md              ← beoordelingsdomeinen en eindoplevering
+│   ├── deliverables/                ← documenten deliverables
+│   │   ├── netwerk-en-trustboundarydiagram.md
+│   │   ├── threat-model.md
+│   │   ├── challengecatalogus.md
+│   │   ├── escape-testbewijs.md
+│   │   ├── incidentlog-geanonimiseerd.md
+│   │   ├── feedbackanalyse.md
+│   │   ├── cleanupbewijs.md
+│   │   └── draaiboek.md
+│   ├── deployment/                  ← deployment instructies
+│   │   └── deploy.md
+│   └── runbooks/                    ← runbook instructies
+│       ├── installatie.md
+│       ├── gebruik.md
+│       ├── incidenten.md
+│       ├── noodstop.md
+│       └── reset-en-herstel.md
+├── project/
+```
