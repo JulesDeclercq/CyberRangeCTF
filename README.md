@@ -1,4 +1,4 @@
-# CyberRangeCTF — Project 6: Cyber Range & CTF
+# CyberRangeCTF — Project 6: Cyber Range CTF
 
 **Netwerk Experience 2026–2027**
 
@@ -28,7 +28,7 @@ Alle challenges draaien in afgesloten containers: geen netwerk, minimale rechten
 │   ├── 05-planning.md               ← milestones week 7–12
 │   ├── 06-werklog.md                ← log van uitgevoerde werkzaamheden
 │   ├── 07-evaluatie.md              ← beoordelingsdomeinen en eindoplevering
-│   ├── deliverables/                ← documenten deliverables
+│   ├── deliverables/                ← documenten deliverables TBA
 │   │   ├── netwerk-en-trustboundarydiagram.md
 │   │   ├── threat-model.md
 │   │   ├── challengecatalogus.md
@@ -37,9 +37,9 @@ Alle challenges draaien in afgesloten containers: geen netwerk, minimale rechten
 │   │   ├── feedbackanalyse.md
 │   │   ├── cleanupbewijs.md
 │   │   └── draaiboek.md
-│   ├── deployment/                  ← deployment instructies
+│   ├── deployment/                  ← deployment instructies TBA
 │   │   └── deploy.md
-│   └── runbooks/                    ← runbook instructies
+│   └── runbooks/                    ← runbook instructies TBA
 │       ├── installatie.md
 │       ├── gebruik.md
 │       ├── incidenten.md
