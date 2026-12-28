@@ -15,10 +15,10 @@ Aanvallerprofiel: een student die de eigen toegangsrechten misbruikt of probeert
 | Schijfuitputting | Opslagvol, platform falen | Quota op tmpfs/volumes, disk-alert <15% |
 | Cross-team access | Data van een ander team | Access Manager, per-team isolatie |
 | Netwerkescape | Verkeer buiten eigen scope | `--network none` op challenges |
-| SSH-misbruik | Toegang buiten eigen terminal | SSH-gateway met public key + forced command |
+| Webshell-misbruik | Toegang buiten eigen terminal | WebSocket-webshell via CTFx, eigen teamlid-authenticatie, `su -` binnen eigen PID-namespace |
 | Flag sharing | Scoreverderving | Per-team dynamische flags, 10 unieke per run |
 | Dubbele submission | Onjuiste score | Deduplicatie bij submit |
-| Controllercompromis | Volledige controle over environment | API alleen op localhost, secrets buiten Git |
+| Controllercompromis | Volledige controle over environment | CTFx-service alleen op localhost, secrets buiten Git |
 | Operatorfout | Onbedoelde blootstelling of dataverlies | Draaiboek, change management, noodstop |
 
 ## Gedeelde kernel — restrisico

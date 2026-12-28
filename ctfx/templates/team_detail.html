@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ team.name }} — CTFx{% endblock %}
+{% block content %}
+
+<nav class="breadcrumb"><a href="/admin/teams">← Teams</a></nav>
+
+<h1>{{ team.name }}</h1>
+
+<section class="panel">
+  <h2 class="panel-head">Invite code</h2>
+  <div class="panel-body">
+    <div class="invite-row">
+      <code class="invite-code" id="invite-code">{{ team.invite_code }}</code>
+      <button class="btn btn-small" type="button"
+              data-copy-target="invite-code">Copy</button>
+    </div>
+    <form class="inline-form" method="post"
+          action="/admin/teams/{{ team.id }}/invite-code/regenerate">
+      <button type="submit" class="btn btn-danger btn-small"
+              hx-confirm="Generate a new code? The old code will stop working.">
+        Regenerate code
+      </button>
+    </form>
+    <p class="hint">
+      Status:
+      {% if team.is_open %}
+      <span class="badge badge-ok">open</span> — students can join without a code
+      {% else %}
+      <span class="badge">closed</span> — invite code required
+      {% endif %}
+    </p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="panel-head">Members ({{ members|length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Member since</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m, u in members %}
+        <tr>
+          <td class="strong">{{ u.username }}</td>
+          <td>
+            {% if m.role.value == 'lead' %}
+            <span class="badge badge-ok">captain</span>
+            {% else %}
+            <span class="badge">member</span>
+            {% endif %}
+          </td>
+          <td class="ts">{{ m.created_at.strftime('%Y-%m-%d') }}</td>
+          <td class="row-actions">
+            <form method="post" action="/admin/memberships/{{ m.id }}/delete">
+              <button type="submit" class="btn btn-danger btn-small"
+                      hx-confirm="Remove {{ u.username }} from this team?">
+                Remove
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="row-actions">
+  <a class="btn btn-small" href="/admin/teams/{{ team.id }}/assignment">
+    Assign users →
+  </a>
+</div>
+
+<script src="/static/copy.js" defer></script>
+{% endblock %}

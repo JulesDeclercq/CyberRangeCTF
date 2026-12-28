@@ -1,0 +1,30 @@
+# CTFx — dependencies (F1 scaffolding)
+# Web framework + server
+fastapi>=0.115
+uvicorn[standard]>=0.30
+
+# Database: SQLAlchemy 2 + MariaDB driver + migrations
+sqlalchemy>=2.0,<2.1
+alembic>=1.13
+aiomysql>=0.2
+
+# Auth: argon2id password hashing + signed session cookies
+argon2-cffi>=23.1
+itsdangerous>=2.2
+
+# Templating + HTML forms (Jinja2, no build-chain)
+jinja2>=3.1
+python-multipart>=0.0.9
+
+# WebSocket transport for the F5 webterminal bridge (used by uvicorn/wsproto)
+websockets>=12
+
+# Settings from environment (.env)
+pydantic>=2.7
+pydantic-settings>=2.3
+
+# Note for F4: the orchestrator drives Docker through the `docker` CLI with
+# asyncio.subprocess — there is deliberately no `docker` SDK dependency.
+
+# Test-only dependencies (not needed in production):
+#   pip install pytest pytest-asyncio httpx aiosqlite

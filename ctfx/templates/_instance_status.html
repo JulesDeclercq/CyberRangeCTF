@@ -1,0 +1,38 @@
+{# Instance status box for the logged-in team (F4). POSTed to by the
+   "Start/refresh" button below; the server answers with this same partial. #}
+<section class="panel instance-box" id="instance-box">
+  <h2 class="panel-head">Instance — {{ code }}</h2>
+  <div class="panel-body">
+    {% if error %}
+    <p class="feedback-err">{{ error }}</p>
+    {% endif %}
+
+    {% if instance %}
+    <div class="instance-line">
+      <span class="badge badge-instance badge-{{ instance.status.value }}">{{ instance.status.value }}</span>
+      <span class="container-name">{{ instance.container_name }}</span>
+      {% if instance.started_at %}
+      <span class="hint">since {{ instance.started_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</span>
+      {% endif %}
+    </div>
+
+    {% if instance.status.value == 'running' %}
+    {% if instance.terminal_available %}
+    <a class="btn btn-small" href="/terminal/{{ instance.id }}"
+       target="_blank" rel="noopener">Open terminal ↗</a>
+    {% else %}
+    <p class="feedback-err">Terminal unavailable — accounts could not be provisioned. Try restarting the instance.</p>
+    {% endif %}
+    {% endif %}
+    {% endif %}
+
+    <div class="instance-actions">
+      <button class="btn btn-small" type="button"
+              hx-post="/challenge/{{ code }}/instance"
+              hx-target="#instance-box"
+              hx-swap="outerHTML">
+        {{ 'Restart' if instance else 'Start' }} instance
+      </button>
+    </div>
+  </div>
+</section>

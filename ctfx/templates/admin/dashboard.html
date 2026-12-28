@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Manage — CTFx{% endblock %}
+{% block content %}
+
+<h1>Manage</h1>
+
+{% set msg = request.query_params.get('msg') %}
+{% set err = request.query_params.get('err') %}
+{% if msg %}
+<p class="feedback-ok">{{ msg }}</p>
+{% endif %}
+{% if err %}
+<p class="feedback-err">{{ err }}</p>
+{% endif %}
+
+<div class="stats-grid">
+  <a class="stat-card" href="/admin/users">
+    <span class="stat-label">Users</span>
+    <span class="stat-number">{{ user_count }}</span>
+  </a>
+  <a class="stat-card" href="/admin/teams">
+    <span class="stat-label">Teams</span>
+    <span class="stat-number">{{ team_count }}</span>
+  </a>
+  <a class="stat-card" href="/admin/challenges">
+    <span class="stat-label">Challenges</span>
+    <span class="stat-number">{{ challenge_count }}</span>
+  </a>
+  <a class="stat-card" href="/admin/instances">
+    <span class="stat-label">Running</span>
+    <span class="stat-number">{{ running_count }}</span>
+  </a>
+</div>
+
+<section class="panel danger-panel">
+  <h2 class="panel-head">Danger zone</h2>
+  <div class="panel-body">
+    <p class="hint">
+      Emergency stop removes <strong>all</strong> running CTFx containers
+      and marks every instance as stopped. This is the panic button —
+      use it only in an emergency.
+    </p>
+    <form method="post" action="/admin/emergency-stop">
+      <button type="submit" class="btn btn-emergency"
+              hx-confirm="WARNING: stop all containers? This cannot be undone.">
+        ■ Emergency stop
+      </button>
+    </form>
+  </div>
+</section>
+
+{% endblock %}

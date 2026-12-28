@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CTFx{% endblock %}
+{% block content %}
+
+{% if message %}
+<p class="feedback-ok">{{ message }}</p>
+{% endif %}
+
+<!-- (a) Team panel: name, member badge, invite code (captains only) and
+     leave-team. Leave goes through HTMX; the HX-Request header makes the
+     server answer JSON and the page reloads to show the fresh state. -->
+{% if team %}
+<section class="team-card">
+  <div class="team-card-head">
+    <h2>Your team: {{ team.name }}</h2>
+    <span class="badge">{{ member_count }} {{ 'member' if member_count == 1 else 'members' }}</span>
+  </div>
+
+  {% if membership.role.value == 'lead' %}
+  <p class="hint">
+    You are the <strong>captain</strong> — share this invite code with
+    your teammates so they can find your team:
+  </p>
+  <div class="invite-row">
+    <code class="invite-code" id="invite-code">{{ team.invite_code }}</code>
+    <button class="btn btn-small" type="button"
+            data-copy-target="invite-code">Copy</button>
+  </div>
+  {% else %}
+  <p class="hint">Only the captain can see the invite code.</p>
+  {% endif %}
+
+  <button class="btn btn-danger btn-small" type="button"
+          hx-post="/teams/{{ team.id }}/leave"
+          hx-confirm="Are you sure you want to leave this team?"
+          hx-on::after-request="window.location.reload()">
+    Leave team
+  </button>
+</section>
+{% else %}
+<section class="team-card">
+  <h2>No team yet</h2>
+  <p class="hint">Ask a team for an invite code, or contact
+    an operator.</p>
+</section>
+{% endif %}
+
+<!-- (b) Stats strip: own solved / team solved / available, each solved
+     number with a sharp progress bar against the total. -->
+<div class="stats-strip">
+  <div class="stat-cell">
+    <span class="stat-label">You solved</span>
+    <span class="stat-number">{{ own_solved }}<span class="stat-total"> / {{ enabled_count }}</span></span>
+    {% if enabled_count %}
+    <div class="progress-track" role="img"
+         aria-label="{{ own_solved }} of {{ enabled_count }} challenges solved">
+      <div class="progress-fill" style="width: {{ (own_solved * 100 // enabled_count) }}%"></div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="stat-cell">
+    <span class="stat-label">Team solved</span>
+    {% if team %}
+    <span class="stat-number">{{ team_solved }}<span class="stat-total"> / {{ enabled_count }}</span></span>
+    {% if enabled_count %}
+    <div class="progress-track" role="img"
+         aria-label="Team solved {{ team_solved }} of {{ enabled_count }} challenges">
+      <div class="progress-fill" style="width: {{ (team_solved * 100 // enabled_count) }}%"></div>
+    </div>
+    {% endif %}
+    {% else %}
+    <span class="stat-number">—</span>
+    {% endif %}
+  </div>
+  <div class="stat-cell">
+    <span class="stat-label">Available</span>
+    <span class="stat-number">{{ enabled_count }}</span>
+    <a class="hint" href="/challenges">View all challenges →</a>
+  </div>
+</div>
+
+<!-- (c) Challenge grid: category badge, code, title, truncated description,
+     running badge for your team, view button. -->
+<span class="eyebrow">Catalog</span>
+<div class="challenge-grid">
+  {% for c in challenges %}
+  <article class="challenge-card">
+    <header>
+      <span class="badge">{{ c.category }}</span>
+      <span class="code">{{ c.code }}</span>
+    </header>
+    <h2><a href="/challenge/{{ c.code }}">{{ c.title }}</a></h2>
+    <p>{{ c.description[:120] }}{% if c.description|length > 120 %}…{% endif %}</p>
+    {# F4: badge when a container already runs for this user's team. #}
+    {% if running is defined and c.code in running %}
+    <div class="card-badges">
+      <span class="badge badge-instance badge-running">running</span>
+      <span class="hint">active for your team</span>
+    </div>
+    {% endif %}
+    <div class="card-foot">
+      <a class="btn btn-small" href="/challenge/{{ c.code }}">View</a>
+      {% if c.code in running %}
+      <span class="solve-state solved">● live</span>
+      {% endif %}
+    </div>
+  </article>
+  {% else %}
+  <p class="hint">No challenges in the catalog yet — an operator can create
+    them at <a href="/admin/challenges">/admin/challenges</a>.</p>
+  {% endfor %}
+</div>
+
+<script src="/static/copy.js" defer></script>
+{% endblock %}

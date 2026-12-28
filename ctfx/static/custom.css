@@ -1,0 +1,1315 @@
+/* ==========================================================================
+   CTFx — clean brutalist-terminal school platform
+   VIVES Hogeschool Brugge · Cyber Range
+
+   Design language:
+   - Zero border-radius anywhere. Sharp corners are the signature.
+   - No box-shadows, except hard-edged offset shadows on SSE banners.
+   - Panels are defined by 1px hairline borders, not shadows or rounding.
+   - VIVES red (#E30613) as the single brand accent, used sparingly.
+   - Monospace for machine-generated text: codes, flags, timestamps, numbers.
+   ========================================================================== */
+
+:root {
+  /* VIVES brand */
+  --red: #E30613;
+  --red-dark: #B00510;      /* explicit hover shade of --red */
+  --red-deep: #8A040D;      /* explicit active/pressed shade */
+
+  /* Surfaces */
+  --bg: #101214;
+  --panel: #17191C;
+  --raised: #1E2126;
+
+  /* Lines */
+  --line: #2A2E34;
+  --line-bright: #3A4048;
+
+  /* Text */
+  --text: #E8EAED;
+  --muted: #9AA0A8;
+
+  /* Functional semantics */
+  --green: #43B02A;         /* running / solved / success ONLY */
+  --green-dim: #2E7A1E;
+  --error: #E03C31;         /* warning / error, distinct from brand red */
+  --error-dim: #9E2A22;
+  --amber: #E8A33D;         /* pending */
+
+  --font-ui: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}
+
+/* --- reset --------------------------------------------------------------- */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  border-radius: 0 !important; /* brutalist signature: nothing is rounded */
+}
+
+html { color-scheme: dark; }
+
+p { margin: 0 0 1rem; }
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- focus: visible, sharp, offset ---------------------------------------- */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* --- top bar ----------------------------------------------------------------
+   Near-black bar, 2px VIVES red bottom border. Brand mark in bold monospace
+   with a red terminal cursor block. Nav links uppercase, small, with a 2px
+   bottom border that turns red on hover/active. */
+
+.topbar {
+  display: flex;
+  align-items: stretch;
+  background: #0B0D0F;
+  border-bottom: 2px solid var(--red);
+  padding: 0 1.5rem;
+  height: 56px;
+  gap: 2rem;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* Terminal cursor block after the brand — the CTFx motif. */
+.brand::after {
+  content: "▮";
+  color: var(--red);
+  margin-left: 3px;
+  animation: cursor-blink 1.2s steps(1) infinite;
+}
+
+@keyframes cursor-blink {
+  0%, 60% { opacity: 1; }
+  61%, 100% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand::after { animation: none; }
+}
+
+.topbar nav {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0; /* allow shrinking below content width */
+  overflow-x: auto; /* never clip the operator's six links */
+  scrollbar-width: none;
+}
+
+.topbar nav::-webkit-scrollbar { display: none; }
+
+.topbar nav a {
+  display: flex;
+  align-items: center;
+  padding: 0 0.9rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px; /* sit on top of the brand rule */
+  white-space: nowrap; /* keep each label intact when scrolling */
+  flex-shrink: 0;
+}
+
+.topbar nav a:hover {
+  color: var(--text);
+  border-bottom-color: var(--red);
+}
+
+.topbar nav a.active {
+  color: var(--text);
+  border-bottom-color: var(--red);
+}
+
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.user-box > span {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* --- layout ------------------------------------------------------------------ */
+
+.container {
+  flex: 1;
+  width: min(1100px, 94vw);
+  margin: 2rem auto 3rem;
+}
+
+.footer {
+  text-align: center;
+  padding: 1.2rem 1rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  border-top: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 1rem;
+}
+
+h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+h3 { font-size: 1rem; margin: 0 0 0.5rem; }
+
+/* Small uppercase eyebrow label above sections. */
+.eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 0.5rem;
+}
+
+/* --- buttons -------------------------------------------------------------------
+   Sharp rectangles, solid fills, explicit hover colors (no filters). */
+
+.btn {
+  display: inline-block;
+  padding: 0.55rem 1.2rem;
+  border: 1px solid transparent;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.1s, border-color 0.1s, color 0.1s;
+}
+
+.btn:hover { background: var(--red-dark); }
+.btn:active { background: var(--red-deep); }
+
+/* Secondary / ghost */
+.btn-small {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+  background: transparent;
+  border: 1px solid var(--line-bright);
+  color: var(--text);
+}
+
+.btn-small:hover {
+  background: var(--raised);
+  border-color: var(--muted);
+}
+
+/* Small buttons that are the primary action in a row still read red on
+   hover; danger stays danger. */
+/* Fully opaque red buttons: solid red fill, white text at rest AND on
+   hover, one shade darker on hover. */
+.btn-small.btn-danger,
+.btn-danger {
+  background: var(--error);
+  border-color: var(--error);
+  color: #fff;
+}
+
+.btn-small.btn-danger:hover,
+.btn-danger:hover { background: #C22F26; border-color: #C22F26; color: #fff; }
+.btn-small.btn-danger:active,
+.btn-danger:active { background: #9E2620; border-color: #9E2620; }
+
+/* Big, unmistakable emergency stop. */
+.btn-emergency {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.6rem 1.4rem;
+}
+
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Copy-button feedback (copy.js toggles .copied). */
+.btn.copied {
+  background: var(--green);
+  border-color: var(--green);
+  color: #0B0D0F;
+}
+
+.btn.copy-failed {
+  background: var(--error);
+  border-color: var(--error);
+  color: #fff;
+}
+
+/* --- panels & cards ---------------------------------------------------------------
+   1px border, flat fill, sharp corners. Headers separated by a hairline. */
+
+.panel,
+.auth-card,
+.team-card,
+.invite-box,
+.challenge-card,
+.challenge-detail,
+.instance-box,
+.create-team form,
+.flag-form,
+.challenge-form,
+.stat-card,
+.message-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.panel-head {
+  padding: 0.8rem 1.2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-body { padding: 1.2rem; }
+
+/* --- badges ----------------------------------------------------------------------------
+   Sharp, tiny, uppercase, monospace, 1px border + low-alpha tint. */
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(154, 160, 168, 0.08);
+  border: 1px solid var(--line-bright);
+  white-space: nowrap;
+}
+
+/* Semantic tints */
+.badge-ok {
+  color: var(--green);
+  background: rgba(67, 176, 42, 0.12);
+  border-color: var(--green-dim);
+}
+
+.badge-open {
+  color: var(--green);
+  background: rgba(67, 176, 42, 0.12);
+  border-color: var(--green-dim);
+}
+
+.badge-error {
+  color: var(--error);
+  background: rgba(224, 60, 49, 0.12);
+  border-color: var(--error-dim);
+}
+
+.badge-pending {
+  color: var(--amber);
+  background: rgba(232, 163, 61, 0.12);
+  border-color: #A8752B;
+}
+
+.badge-scope {
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--line);
+}
+
+/* Role badge — operator, not an error state. Amber reads as "elevated". */
+.badge-operator {
+  color: var(--amber);
+  background: rgba(232, 163, 61, 0.12);
+  border-color: #A8752B;
+}
+
+.badge-terminal {
+  color: var(--text);
+  background: rgba(227, 6, 19, 0.10);
+  border-color: var(--red-dark);
+}
+
+/* Instance status: one semantic per InstanceStatus value. */
+.badge-instance { text-transform: none; }
+
+.badge-running {
+  color: var(--green);
+  background: rgba(67, 176, 42, 0.12);
+  border-color: var(--green-dim);
+}
+
+.badge-stopped,
+.badge-failed {
+  color: var(--error);
+  background: rgba(224, 60, 49, 0.10);
+  border-color: var(--error-dim);
+}
+
+.badge-pending { /* also a valid instance status */ }
+
+/* --- tables ------------------------------------------------------------------------------
+   Sharp, 1px row borders, muted uppercase header row. */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.5rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+th, td {
+  text-align: left;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+
+thead th {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--raised);
+  border-bottom: 1px solid var(--line-bright);
+}
+
+tbody tr:last-child td { border-bottom: none; }
+
+/* --- forms -------------------------------------------------------------------------------- */
+
+label { color: var(--muted); font-size: 0.85rem; }
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+select,
+textarea {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  background: var(--bg);
+  border: 1px solid var(--line-bright);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--muted);
+}
+
+input::placeholder, textarea::placeholder { color: #5C636C; }
+
+select { cursor: pointer; }
+
+textarea { font-family: var(--font-mono); font-size: 0.85rem; }
+
+/* Inline checkbox labels */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.check input { width: auto; accent-color: var(--red); }
+
+/* --- misc text ----------------------------------------------------------------------------- */
+
+.hint { color: var(--muted); font-size: 0.85rem; }
+
+a { color: var(--text); text-decoration: none; }
+a:hover { color: var(--red); text-decoration: underline; text-decoration-color: var(--line-bright); }
+
+.code, code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+.error { color: var(--error); font-size: 0.9rem; }
+
+.error-list {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem 0.6rem 2rem;
+  list-style: square;
+  background: rgba(224, 60, 49, 0.08);
+  border: 1px solid var(--error-dim);
+}
+
+.error-list li { color: var(--error); font-size: 0.9rem; margin: 0.15rem 0; }
+
+/* Inline feedback banners (in-flow, not the SSE stack) */
+.feedback-ok,
+.feedback-err {
+  padding: 0.55rem 0.9rem;
+  margin: 0.6rem 0 1rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 1px solid;
+}
+
+.feedback-ok {
+  color: var(--green);
+  background: rgba(67, 176, 42, 0.10);
+  border-color: var(--green-dim);
+}
+
+.feedback-err {
+  color: var(--error);
+  background: rgba(224, 60, 49, 0.10);
+  border-color: var(--error-dim);
+}
+
+/* Solve state: green when solved, muted when not */
+.solve-state { font-size: 0.85rem; font-weight: 600; font-family: var(--font-mono); }
+.solve-state.solved { color: var(--green); }
+.solve-state.unsolved { color: var(--muted); }
+
+/* --- auth pages --------------------------------------------------------------------------------
+   Centered sharp card on the dark background. */
+
+.auth-card {
+  max-width: 400px;
+  margin: 4rem auto;
+  padding: 2rem;
+}
+
+.auth-card .brand-line {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  margin-bottom: 1.4rem;
+}
+
+.auth-card .brand-line::after {
+  content: "▮";
+  color: var(--red);
+  margin-left: 3px;
+}
+
+.auth-card h1 { font-size: 1.25rem; margin-bottom: 1.2rem; }
+
+.auth-card label {
+  display: block;
+  margin: 0.9rem 0 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.auth-card input { width: 100%; }
+
+.auth-card .btn {
+  width: 100%;
+  margin-top: 1.4rem;
+  padding: 0.65rem;
+}
+
+.auth-card .hint { margin-top: 1.2rem; }
+
+.auth-card .hint a { color: var(--text); }
+
+/* --- invite code ---------------------------------------------------------------------------------
+   Monospace, large, letter-spaced, dashed border, copy button beside it. */
+
+.invite-box {
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.invite-box h2 { font-size: 0.95rem; margin-bottom: 0.6rem; }
+
+.invite-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 0.9rem;
+}
+
+.invite-code {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px dashed var(--muted);
+  padding: 0.45rem 0.9rem;
+  user-select: all;
+}
+
+/* --- dashboard: team card + stats strip ---------------------------------------------------------- */
+
+.team-card {
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.team-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+}
+
+.team-card h2 { margin: 0; }
+
+/* Stats strip: own solved / team solved / available + sharp progress bar. */
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  border: 1px solid var(--line);
+  background: var(--panel);
+  margin: 1.5rem 0;
+}
+
+.stats-strip .stat-cell {
+  padding: 1rem 1.2rem;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.stats-strip .stat-cell:last-child { border-right: none; }
+
+.stat-number {
+  font-family: var(--font-mono);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.stat-number .stat-total {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Sharp progress bar: 1px bordered track, solid green fill, no rounding. */
+.progress-track {
+  height: 10px;
+  border: 1px solid var(--line-bright);
+  background: var(--bg);
+  margin: 0.5rem 0 0;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--green);
+  min-width: 0;
+}
+
+/* --- challenge grid -------------------------------------------------------------------------------- */
+
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.challenge-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.1rem;
+}
+
+.challenge-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.challenge-card h2 {
+  font-size: 1rem;
+  margin: 0 0 0.35rem;
+}
+
+.challenge-card h2 a { text-decoration: none; }
+.challenge-card h2 a:hover { color: var(--red); }
+
+.challenge-card > p {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0.2rem 0 0.9rem;
+  flex: 1; /* pins the footer to the bottom across the grid */
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+  margin-top: auto;
+}
+
+/* --- page head + category sections ------------------------------------------------------------------ */
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+}
+
+.page-head h1 { margin: 0; }
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filter-bar select {
+  width: auto;
+  padding: 0.35rem 0.6rem;
+  background: var(--panel);
+}
+
+.filter-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.filter {
+  color: var(--muted);
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filter select {
+  width: auto;
+  padding: 0.35rem 0.6rem;
+  background: var(--panel);
+}
+
+.category-section { margin-bottom: 2rem; }
+
+.category-section h2 {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.9rem;
+}
+
+/* --- challenge detail ------------------------------------------------------------------------------- */
+
+.breadcrumb {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+
+.breadcrumb:hover { color: var(--text); }
+
+.challenge-detail { padding: 1.4rem 1.6rem; }
+
+.detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1rem;
+}
+
+.detail-head h1 { margin: 0.3rem 0 0; font-size: 1.35rem; }
+
+.detail-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.description p { line-height: 1.6; margin: 0.4rem 0; }
+
+/* --- flag submit --------------------------------------------------------------------------------------- */
+
+.submit-form {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: 1.2rem 0 0.4rem;
+}
+
+.submit-form label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.submit-form input {
+  flex: 1;
+  min-width: 240px;
+  width: auto;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.submit-form .btn { margin-top: 0; }
+
+.flag-row {
+  display: flex;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.flag-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.history { margin-top: 1.4rem; }
+
+.history h2 {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+
+.history td:first-child { font-family: var(--font-mono); font-size: 0.82rem; }
+
+/* --- instance block (challenge detail) ------------------------------------------------------------------ */
+
+.instance-box {
+  display: block;
+  margin: 0.8rem 0 1.4rem;
+  padding: 0;
+}
+
+.instance-box .hint { margin: 0; }
+
+.instance-line {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.instance-actions { margin-top: 0.8rem; }
+
+.instance-line code { color: var(--text); }
+
+/* --- scoreboard ------------------------------------------------------------------------------------------- */
+
+.scoreboard td:first-child {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--muted);
+  width: 3rem;
+}
+
+.scoreboard td:last-child { font-family: var(--font-mono); }
+
+/* --- teams: assignment board ---------------------------------------------------------------------------------- */
+
+.create-team form {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  padding: 1.1rem 1.3rem;
+}
+
+.create-team input[type="text"] {
+  width: 240px;
+  flex: 0 1 auto;
+}
+
+.create-team .btn { margin-top: 0; }
+
+.assign-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .assign-columns { grid-template-columns: 1fr; }
+}
+
+.assign-col h2 {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.6rem;
+}
+
+.assign-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.7rem;
+  min-height: 150px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.4rem;
+  background: var(--bg);
+  border: 1px solid var(--line-bright);
+  font-size: 0.9rem;
+  cursor: grab;
+  user-select: none;
+}
+
+.user-card:last-child { margin-bottom: 0; }
+.user-card:active { cursor: grabbing; }
+
+/* SortableJS drag feedback */
+.sortable-ghost { opacity: 0.3; }
+.sortable-chosen { border-color: var(--red); }
+
+#assign-status { min-height: 1.4em; }
+#assign-status.error { color: var(--error); }
+
+/* --- admin -------------------------------------------------------------------------------------------- */
+
+.admin-tabs {
+  display: flex;
+  gap: 0;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.5rem;
+}
+
+.admin-tabs a {
+  color: var(--muted);
+  text-decoration: none;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 0.55rem 1rem;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px; /* overlap the tabs' own bottom border */
+}
+
+.admin-tabs a:hover { color: var(--text); }
+
+.admin-tabs a.active {
+  color: var(--text);
+  border-bottom-color: var(--red);
+}
+
+/* Operator stat cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0 1.6rem;
+}
+
+.stat-card {
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-card .stat-number { font-size: 2rem; }
+
+.stat-card .stat-label { margin-bottom: 0.3rem; }
+
+.stat-card a.hint { text-decoration: none; }
+.stat-card a.hint:hover { color: var(--red); }
+
+/* Panel quick-links (kept for reference — removed from the dashboard) */
+.link-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.link-list li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.link-list li:last-child { border-bottom: none; }
+
+/* Audit table: monospace-ish log feel */
+.audit-table td,
+.audit-table th { font-family: var(--font-mono); font-size: 0.8rem; }
+
+.audit-table td { color: var(--text); }
+
+/* Row actions in tables */
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.row-actions form { margin: 0; }
+
+/* Instance launch form — one compact line: challenge, scope, Launch. */
+.instance-launch {
+  display: block;
+}
+
+.launch-line {
+  display: flex;
+  align-items: end;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.launch-line .field { margin-bottom: 0; flex: 0 1 340px; min-width: 200px; }
+
+.launch-line .btn { flex: 0 0 auto; }
+
+.instance-launch label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.instance-launch .hint { margin-top: 0.8rem; }
+
+/* Checkbox list revealed when scope = "Select teams…". */
+.team-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--line);
+}
+
+.team-picker[hidden] { display: none; }
+
+.team-picker .check {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* Instance table: Check/Stop share the remaining width, equal buttons. */
+.instance-table .col-actions { width: 30%; }
+
+.instance-table .row-actions { justify-content: stretch; }
+
+.instance-table .row-actions .btn,
+.instance-table .row-actions form { flex: 1 1 0; }
+
+.instance-table .row-actions form { display: flex; }
+
+.instance-table .row-actions .btn { text-align: center; }
+
+/* Challenge admin form */
+.challenge-form { padding: 1.2rem 1.4rem; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem 1.2rem;
+}
+
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.form-wide { grid-column: 1 / -1; }
+
+.form-grid .check {
+  flex-direction: row;
+  align-items: center;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+  font-family: var(--font-ui);
+  font-weight: 400;
+}
+
+.flags-section { margin-top: 1.8rem; }
+
+.flags-section h2 {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.flag-form {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding: 0.8rem 1rem;
+}
+
+.flag-form input[type="text"] {
+  flex: 1;
+  min-width: 240px;
+  width: auto;
+  font-family: var(--font-mono);
+}
+
+.flag-form .btn { margin-top: 0; }
+
+/* --- message page ---------------------------------------------------------------------------------- */
+
+.message-panel {
+  max-width: 560px;
+  margin: 4rem auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+.message-panel h1 { font-size: 1.15rem; margin-bottom: 1rem; }
+
+/* --- SSE notification banners ------------------------------------------------------------------------
+   The one allowed shadow: hard, offset, no blur. */
+
+.notif-stack {
+  position: fixed;
+  top: 4.2rem;
+  right: 1.2rem;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 22rem;
+}
+
+.notif-banner {
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--line-bright);
+  border-left: 4px solid var(--green);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+}
+
+.notif-info { border-left-color: var(--red); }
+.notif-warning { border-left-color: var(--amber); }
+/* --- utility classes -------------------------------------------------------------------------------- */
+
+.muted { color: var(--muted); }
+.strong { font-weight: 600; color: var(--text); }
+.ts { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.mono { font-family: var(--font-mono); }
+
+/* Scrollable table wrapper: keeps wide admin tables from breaking the layout */
+.table-wrap { overflow-x: auto; margin: 0; }
+.table-wrap table { margin: 0; }
+
+/* Field wrapper inside forms (label above control) */
+.field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.9rem; }
+.field label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Labels with a trailing hint span stay on one line instead of wrapping
+   the hint onto its own row (the flex column would break at the space). */
+.field label > span { display: inline-block; white-space: nowrap; }
+.form-grid .field { margin-bottom: 0; }
+.field input, .field select, .field textarea { width: 100%; }
+
+.check-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.4rem;
+}
+.form-actions .btn { margin-top: 0; }
+
+form.inline { display: inline; }
+
+.inline-form {
+  display: flex;
+  align-items: end;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.inline-form label:not(.check) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.inline-form label:not(.check) input { width: 260px; }
+.inline-form .btn { margin-top: 0; }
+
+/* Admin dashboard: danger zone + quick links */
+.danger-panel { border-color: var(--error-dim); }
+.danger-panel .panel-head { border-bottom-color: var(--error-dim); }
+
+.quick-links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.quick-links .btn { margin-top: 0; }
+
+/* Audit detail column */
+.detail-cell { max-width: 32rem; overflow-wrap: anywhere; }
+
+/* Pagination row under the audit table */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 1rem 0 2rem;
+}
+.pagination .btn { margin-top: 0; }
+
+/* Instance container name (mono, unbroken) */
+.container-name {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+/* Challenge description block on the detail page */
+.desc { line-height: 1.6; }
+.desc p { margin: 0.4rem 0; }

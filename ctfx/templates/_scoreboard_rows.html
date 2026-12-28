@@ -1,0 +1,17 @@
+{# Scoreboard rows — swapped in every 30s by the tbody's hx-trigger. #}
+<tbody id="scoreboard-rows"
+       hx-get="/scoreboard/rows"
+       hx-trigger="every 30s"
+       hx-swap="outerHTML">
+  {% for team, member_count, solve_count, points in rows %}
+  <tr>
+    <td class="rank">{{ loop.index }}</td>
+    <td class="strong">{{ team.name }}</td>
+    <td>{{ member_count }}</td>
+    <td class="mono">{{ solve_count }}</td>
+    <td class="mono strong">{{ points }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="hint">No teams yet — be the first.</td></tr>
+  {% endfor %}
+</tbody>

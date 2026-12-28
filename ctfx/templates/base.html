@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CTFx{% endblock %}</title>
+  <link rel="stylesheet" href="/static/custom.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% if user and user.role.value == 'operator' %}/admin{% else %}/dashboard{% endif %}">CTFx</a>
+    {% if user %}
+    <nav>
+      {% if user.role.value == 'operator' %}
+      {# Operator sees admin navigation only #}
+      <a href="/admin" class="{{ 'active' if active == 'dashboard' }}">Dashboard</a>
+      <a href="/admin/challenges" class="{{ 'active' if active == 'challenges' }}">Challenges</a>
+      <a href="/admin/instances" class="{{ 'active' if active == 'instances' }}">Instances</a>
+      <a href="/admin/users" class="{{ 'active' if active == 'users' }}">Users</a>
+      <a href="/admin/teams" class="{{ 'active' if active == 'teams' }}">Teams</a>
+      <a href="/admin/audit" class="{{ 'active' if active == 'audit' }}">Audit</a>
+      {% else %}
+      {# Student sees student navigation only #}
+      <a href="/dashboard" class="{{ 'active' if active == 'dashboard' }}">Dashboard</a>
+      <a href="/challenges" class="{{ 'active' if active == 'challenges' }}">Challenges</a>
+      <a href="/scoreboard" class="{{ 'active' if active == 'scoreboard' }}">Scoreboard</a>
+      {% endif %}
+    </nav>
+    <div class="user-box">
+      <span>{{ user.username }}</span>
+      <a href="/logout" class="btn btn-small">Logout</a>
+    </div>
+    {% endif %}
+  </header>
+
+  {# F5: SSE notification banners (top-right). Populated by the EventSource
+     script at the bottom of this page; banners auto-dismiss after 10s and
+     can also be dismissed by clicking them. #}
+  <div id="notifications" class="notif-stack" aria-live="polite"></div>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    CTFx — Cyber Range · VIVES Hogeschool Brugge
+  </footer>
+
+  <script>
+    // F5: live notifications over Server-Sent Events. Every open tab gets
+    // banners for messages posted after it connected (see ctfx/notifications.py).
+    (function () {
+      if (typeof EventSource === "undefined") { return; }
+      var stack = document.getElementById("notifications");
+      if (!stack) { return; }
+
+      function showBanner(payload) {
+        var el = document.createElement("div");
+        el.className = "notif-banner notif-" + (payload.level || "info");
+        el.textContent = payload.message;
+        el.title = "Click to dismiss";
+        el.addEventListener("click", function () { el.remove(); });
+        stack.appendChild(el);
+        // Auto-dismiss after 10 seconds (spec F5).
+        setTimeout(function () { el.remove(); }, 10000);
+      }
+
+      var source = new EventSource("/events");
+      source.onmessage = function (event) {
+        try { showBanner(JSON.parse(event.data)); } catch (e) { /* ignore */ }
+      };
+      source.onerror = function () {
+        // EventSource reconnects on its own; nothing to do here.
+      };
+    })();
+  </script>
+</body>
+</html>

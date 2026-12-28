@@ -1,0 +1,54 @@
+{# Submit area: flag form + feedback + refreshed history, rendered whole by
+   POST /challenge/{code}/submit and swapped into #submit-area. #}
+<div id="submit-area">
+  <section class="panel">
+    <h2 class="panel-head">Submit flag</h2>
+    <div class="panel-body">
+      <form class="submit-form" method="post" action="/challenge/{{ challenge.code }}/submit"
+            hx-post="/challenge/{{ challenge.code }}/submit"
+            hx-target="#submit-area"
+            hx-swap="outerHTML">
+        <label for="flag_value">Flag</label>
+        <div class="flag-row">
+          <input type="text" id="flag_value" name="flag_value"
+                 placeholder="VIVES{...}" autocomplete="off" required>
+          <button type="submit" class="btn">Submit</button>
+        </div>
+      </form>
+
+      {% if result %}
+      <p class="feedback-{{ 'ok' if result.ok else 'err' }}">{{ result.message }}</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if history %}
+  <section class="panel">
+    <h2 class="panel-head">Your submissions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in history %}
+          <tr>
+            <td class="ts">{{ s.submitted_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</td>
+            <td>
+              {% if s.correct %}
+              <span class="badge badge-ok">Correct</span>
+              {% else %}
+              <span class="badge badge-error">Incorrect</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+</div>

@@ -6,8 +6,8 @@ Rollen en eigenaarschap per component.
 
 | Lid | Rol | Korte omschrijving |
 |---|---|---|
-| Simon Moyaert | Developer | Proxmox/VM, Debian, rootless Docker, networking, firewall, SSH-gateway, isolatie |
-| Jules Declercq | Developer | CTFd, custom plugin, controller, dashboard, challenges, documentatie, tests |
+| Simon Moyaert | Developer | Proxmox/VM, Debian, rootless Docker, networking, firewall, isolatie, Docker kant van de VM |
+| Jules Declercq | Developer | CTFx-platform, challenges, automatisering, orchestrator, webshell, documentatie, tests |
 | Mathieu Leroy | Product Owner | Coördinatie, vereisten, planning, acceptatie, communicatie met developers |
 
 ## Componenteigenaarschap
@@ -20,15 +20,14 @@ Rollen en eigenaarschap per component.
 | Rootless Docker | R | C | A |
 | Netwerksegmentatie | R | C | A |
 | Firewall | R | C | A |
-| CTFd | C | R | A |
-| CTFd-plugin | C | R | A |
+| CTFx-platform | C | R | A |
 | Challengeontwikkeling | C | R | A |
 | Flagvalidatie | C | R | A |
-| Controller | R | R | A |
-| SSH-gateway | R | C | A |
+| Orchestrator | C | R | A |
+| Webshell (WebSocket) | C | R | A |
 | Monitoring | R | C | A |
 | Documentatie | C | R | A |
-| Dry-run | R | R | A |
+| Test / audit | R | R | A |
 | Productiegoedkeuring | C | C | A |
 
 ## Regels en praktische afspraken

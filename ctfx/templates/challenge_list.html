@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Challenges — CTFx{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <h1>Challenges</h1>
+  <div class="filter-bar">
+    <label class="filter-label" for="category">Category</label>
+    <select id="category" name="category"
+            hx-get="/challenges/fragment"
+            hx-include="this"
+            hx-trigger="change"
+            hx-target="#challenge-groups"
+            hx-swap="outerHTML">
+      <option value="">All</option>
+      {% for cat in categories %}
+      <option value="{{ cat }}" {{ 'selected' if selected_category == cat }}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+{% include "_challenge_groups.html" %}
+
+{% endblock %}

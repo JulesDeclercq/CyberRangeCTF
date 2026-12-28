@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+{# Standalone full-screen webterminal page (F5). Not based on base.html:
+   the terminal owns the whole viewport. All element IDs (#terminal,
+   #term-status, #disconnect) and the WS protocol below must stay in sync
+   with ctfx/terminal.py. #}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terminal — {{ challenge.code }} — CTFx</title>
+  <link rel="stylesheet" href="/static/xterm/xterm.css">
+  <link rel="stylesheet" href="/static/custom.css">
+  <script src="/static/xterm/xterm.js"></script>
+  <script src="/static/xterm/addon-fit.js"></script>
+  <script src="/static/xterm/addon-clipboard.js"></script>
+  <script src="/static/xterm/addon-web-links.js"></script>
+  <style>
+    /* Terminal page chrome: dark, sharp, hairline borders — same design
+       language as the rest of CTFx, but full-viewport. */
+    body.term-body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #101214;
+      color: #E8EAED;
+      font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 16px;
+      background: #0B0D0F;
+      border-bottom: 2px solid #E30613;
+      flex: none;
+    }
+    .term-head .brand {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #E8EAED;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+    .term-head .brand::after {
+      content: "▮";
+      color: #E30613;
+      margin-left: 2px;
+      animation: term-blink 1.1s steps(1) infinite;
+    }
+    @keyframes term-blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .term-head .brand::after { animation: none; }
+    }
+    .term-meta {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.78rem;
+      color: #9AA0A8;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .term-meta strong { color: #E8EAED; }
+    .term-head a.back {
+      color: #9AA0A8;
+      text-decoration: none;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid #2A2E34;
+      padding: 4px 10px;
+    }
+    .term-head a.back:hover { color: #E8EAED; border-color: #9AA0A8; }
+    .term-head .term-tool {
+      background: transparent;
+      color: #9AA0A8;
+      border: 1px solid #2A2E34;
+      font-family: inherit;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .term-head .term-tool:hover { color: #E8EAED; border-color: #9AA0A8; }
+    .term-head .term-tool:focus-visible { outline: 2px solid #E30613; outline-offset: 2px; }
+    #terminal { flex: 1; min-height: 0; padding: 8px; }
+    .term-status-bar {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 16px;
+      background: #17191C;
+      border-top: 1px solid #2A2E34;
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #9AA0A8;
+    }
+    #term-status.ok { color: #43B02A; }
+    #term-status.err { color: #E03C31; }
+    #disconnect {
+      margin-left: auto;
+      background: transparent;
+      color: #E03C31;
+      border: 1px solid #E03C31;
+      border-radius: 0;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      padding: 3px 12px;
+      cursor: pointer;
+    }
+    #disconnect:hover { background: rgba(224, 60, 49, 0.15); }
+    #disconnect:focus-visible { outline: 2px solid #E30613; outline-offset: 2px; }
+    .term-xterm-host .xterm-viewport { border-radius: 0; }
+  </style>
+</head>
+<body class="term-body">
+  <header class="term-head">
+    <a class="brand" href="/dashboard">CTFx</a>
+    <span class="term-meta">
+      <strong>{{ challenge.code }}</strong> · {{ team.name }} · {{ instance.container_name }}
+    </span>
+    <button id="copy-btn" class="term-tool" type="button" title="Copy selection (or Ctrl/Cmd-Shift-C)">Copy</button>
+    <button id="paste-btn" class="term-tool" type="button" title="Paste from clipboard (or Ctrl/Cmd-V / right-click)">Paste</button>
+    <a class="back" href="/challenge/{{ challenge.code }}"
+       target="_blank" rel="noopener">Challenge page ↗</a>
+  </header>
+
+  <div id="terminal" class="term-xterm-host" aria-label="Webterminal"></div>
+
+  <div class="term-status-bar">
+    <span id="term-status">connecting…</span>
+    <span>{{ user.username }}@{{ team.name }}</span>
+    <button id="disconnect" type="button">Disconnect</button>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var statusEl = document.getElementById("term-status");
+      var disconnectBtn = document.getElementById("disconnect");
+      var ws = null;
+      var socketOpen = false;
+
+      function setStatus(text, cls) {
+        statusEl.textContent = text;
+        statusEl.className = cls || "";
+      }
+
+      var term = new Terminal({
+        fontFamily: '"Cascadia Code", "JetBrains Mono", Consolas, monospace',
+        fontSize: 14,
+        cursorBlink: true,
+        cursorWidth: 1,
+        scrollback: 5000,
+        theme: {
+          background: "#101214",
+          foreground: "#E8EAED",
+          cursor: "#E30613",
+          selectionBackground: "rgba(227, 6, 19, 0.35)"
+        }
+      });
+      var fitAddon = new FitAddon.FitAddon();
+      term.loadAddon(fitAddon);
+      // Clipboard + link addons. xterm core does NOT bind copy/paste itself;
+      // without these (or manual handling) selecting text does nothing and
+      // you cannot paste in — which is exactly the "can't copy" symptom.
+      // NOTE: these vendored UMD builds set window.ClipboardAddon /
+      // window.WebLinksAddon to a *namespace object* whose class lives one
+      // level deeper (window.ClipboardAddon.ClipboardAddon). Constructing
+      // the namespace itself throws — and an uncaught throw here would kill
+      // the script before the WebSocket below is created ("connecting…"
+      // forever). So unwrap the class, and keep addon loading non-fatal:
+      // worst case a missing addon costs OSC-52 clipboard / clickable links,
+      // never the terminal connection itself.
+      function addonClass(ns, name) {
+        if (typeof ns === "function") { return ns; }
+        return (ns && typeof ns[name] === "function") ? ns[name] : null;
+      }
+      try {
+        var ClipClass = addonClass(window.ClipboardAddon, "ClipboardAddon");
+        if (ClipClass) { term.loadAddon(new ClipClass()); }
+        var LinkClass = addonClass(window.WebLinksAddon, "WebLinksAddon");
+        if (LinkClass) { term.loadAddon(new LinkClass()); }
+      } catch (addonErr) {
+        console.warn("optional xterm addon failed to load:", addonErr);
+      }
+      term.open(document.getElementById("terminal"));
+      fitAddon.fit();
+
+      // --- clipboard -------------------------------------------------------
+      // Read the current selection straight from the terminal buffer so copy
+      // works even when the browser's own selection is awkward inside xterm's
+      // canvas/DOM rendering.
+      function getSelection() {
+        var buf = term.buffer.normal;
+        var yStart = buf.viewportY, yEnd = buf.viewportY + term.rows;
+        var lines = [];
+        for (var y = yStart; y < yEnd; y++) {
+          var line = buf.getLine(y);
+          if (line) { lines.push(line.translateToString(true)); }
+        }
+        return lines.join("\n").replace(/\r?\n$/, "");
+      }
+
+      function copySelection() {
+        var text = term.getSelection();
+        if (!text) { text = getSelection(); }
+        if (!text) { return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        // Clipboard API can be blocked (insecure context / permissions);
+        // fall back to a transient textarea + execCommand.
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+        document.body.removeChild(ta);
+      }
+
+      function readClipboard() {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          return navigator.clipboard.readText().catch(function () { return ""; });
+        }
+        return Promise.resolve("");
+      }
+
+      function pasteFromClipboard() {
+        readClipboard().then(function (text) {
+          if (text) {
+            // Paste as literal input (bracketed-paste off by default, so the
+            // shell sees the characters, not a paste trigger).
+            term.paste(text);
+          }
+        });
+      }
+
+      // Native paste event (Ctrl+V / Cmd+V on the focused element, and the
+      // browser's own Paste action): reads the clipboard directly from the
+      // event — no permission prompt, works even when navigator.clipboard
+      // is blocked. The synthetic Ctrl+V from attachCustomKeyEventHandler
+      // above is intercepted before reaching here, so this only fires for
+      // real user pastes.
+      document.addEventListener("paste", function (ev) {
+        var cd = ev.clipboardData;
+        var text = cd ? cd.getData("text/plain") : "";
+        if (text) {
+          ev.preventDefault();
+          term.paste(text);
+        }
+      });
+
+      var copyBtn = document.getElementById("copy-btn");
+      var pasteBtn = document.getElementById("paste-btn");
+      if (copyBtn) { copyBtn.addEventListener("click", copySelection); }
+      if (pasteBtn) { pasteBtn.addEventListener("click", pasteFromClipboard); }
+
+      // Right-click on the terminal = paste (the common terminal muscle
+      // memory); Ctrl/Cmd-V also pastes, Ctrl/Cmd-Shift-C copies.
+      document.getElementById("terminal").addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+        pasteFromClipboard();
+      });
+      term.attachCustomKeyEventHandler(function (ev) {
+        if (ev.type !== "keydown") { return true; }
+        var mod = ev.ctrlKey || ev.metaKey;
+        if (mod && (ev.key === "v" || ev.key === "V")) {
+          pasteFromClipboard();
+          return false;  // don't also send ^V to the shell
+        }
+        if (mod && ev.shiftKey && (ev.key === "c" || ev.key === "C")) {
+          copySelection();
+          return false;
+        }
+        return true;
+      });
+
+      // --- base64 helpers (protocol in ctfx/terminal.py) -------------------
+      function encodeData(data) {
+        // Uint8Array -> base64 string for the {"type":"input"} frame.
+        var bytes = new Uint8Array(data);
+        var binary = "";
+        for (var i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      function decodeData(b64) {
+        // base64 string -> Uint8Array of the {"type":"output"} frame.
+        var binary = atob(b64);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      function sendResize() {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({
+            type: "resize",
+            cols: term.cols,
+            rows: term.rows
+          }));
+        }
+      }
+
+      // --- connect ----------------------------------------------------------
+      var proto = location.protocol === "https:" ? "wss://" : "ws://";
+      ws = new WebSocket(proto + location.host + "/ws/terminal/{{ instance.id }}");
+
+      ws.onmessage = function (event) {
+        var msg;
+        try { msg = JSON.parse(event.data); } catch (e) { return; }
+
+        if (msg.type === "ready") {
+          socketOpen = true;
+          setStatus("connected — " + msg.container, "ok");
+          sendResize();
+          term.focus();
+        } else if (msg.type === "output") {
+          term.write(decodeData(msg.data));
+        } else if (msg.type === "error") {
+          setStatus(msg.message || "Terminal error.", "err");
+          term.writeln("\r\n\x1b[31m" + (msg.message || "") + "\x1b[0m");
+        } else if (msg.type === "exit") {
+          setStatus("session ended", "err");
+          term.writeln("\r\n\x1b[31m[connection closed]\x1b[0m");
+        }
+      };
+
+      ws.onopen = function () {
+        setStatus("connecting…");
+      };
+
+      ws.onclose = function (event) {
+        socketOpen = false;
+        if (event.code === 1000) { return; }  // clean exit already reported
+        setStatus("disconnected", "err");
+      };
+
+      ws.onerror = function () {
+        setStatus("connection failed", "err");
+      };
+
+      // --- keystrokes -> server ---------------------------------------------
+      term.onData(function (data) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({
+            type: "input",
+            data: encodeData(new TextEncoder().encode(data))
+          }));
+        }
+      });
+
+      // --- resize ------------------------------------------------------------
+      window.addEventListener("resize", function () {
+        fitAddon.fit();
+        sendResize();
+      });
+
+      disconnectBtn.addEventListener("click", function () {
+        if (ws) { ws.close(1000, "user disconnected"); }
+        setStatus("disconnected");
+      });
+    })();
+  </script>
+</body>
+</html>

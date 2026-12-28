@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Users — Manage — CTFx{% endblock %}
+{% block content %}
+
+<h1>Users</h1>
+
+{% if message %}
+<p class="feedback-ok">{{ message }}</p>
+{% endif %}
+{% if error %}
+<p class="feedback-err">{{ error }}</p>
+{% endif %}
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Team</th>
+          <th>Joined</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u, team in rows %}
+        <tr>
+          <td class="strong">{{ u.username }}</td>
+          <td class="muted">{{ u.email }}</td>
+          <td>
+            {% if u.role.value == 'operator' %}
+            <span class="badge badge-operator">operator</span>
+            {% else %}
+            <span class="badge">player</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if team %}
+            <a href="/admin/teams/{{ team.id }}">{{ team.name }}</a>
+            {% else %}
+            <span class="muted">—</span>
+            {% endif %}
+          </td>
+          <td class="ts">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+          <td class="row-actions">
+            <form method="post" action="/admin/users/{{ u.id }}/role">
+              <button type="submit" class="btn btn-small"
+                      {% if u.id == user.id %}disabled title="You cannot change your own role"{% endif %}
+                      hx-confirm="Switch {{ u.username }} ({{ u.role.value }}) ↔ operator?">
+                {% if u.role.value == 'operator' %}Demote{% else %}Promote{% endif %}
+              </button>
+            </form>
+            <form method="post" action="/admin/users/{{ u.id }}/delete">
+              <button type="submit" class="btn btn-small btn-danger"
+                      {% if u.id == user.id or u.username == 'operator' %}disabled
+                      title="This account cannot be removed"{% endif %}
+                      hx-confirm="Remove {{ u.username }} ({{ u.email }}) and all their memberships?">
+                Remove
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="hint">No users yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

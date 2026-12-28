@@ -37,4 +37,4 @@ Zes challenges, drie categorieën. Maximaal één challenge actief op het platfo
 
 ## Image- en containermodel
 
-Elke challenge is een afzonderlijk image; de controller bouwt er per start vier identieke containers uit (één per team), elk met `--network none` en de gestelde limieten. Zie de bouw en de 8 controlepunten per image in de [installatiedocumentatie](../deployment/deploy.md#fase-8-challengeimages).
+Elke challenge is een afzonderlijk image; CTFx bouwt er per start vier identieke containers uit (één per team), elk met `--network none` en de gestelde limieten. Zie de bouw en de controlepunten per image in de [installatiedocumentatie](../deployment/deploy.md#fase-8-challengeimages).

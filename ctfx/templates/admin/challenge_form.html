@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit challenge' if challenge else 'New challenge' }} — Manage — CTFx{% endblock %}
+{% block content %}
+
+<nav class="breadcrumb"><a href="/admin/challenges">← Challenges</a></nav>
+
+<h1>{{ 'Edit challenge: ' + challenge.code if challenge else 'New challenge' }}</h1>
+
+{% if message %}
+<p class="feedback-ok">{{ message }}</p>
+{% endif %}
+
+{% if errors %}
+<ul class="error-list">
+  {% for e in errors %}
+  <li>{{ e }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{# Create posts to /admin/challenges/create, edit to /admin/challenges/{id}/edit. #}
+<form class="challenge-form" method="post"
+      action="{{ '/admin/challenges/create' if challenge is none else '/admin/challenges/' + (challenge.id | string) + '/edit' }}">
+
+  <div class="form-grid">
+    <div class="field">
+      <label for="code"><span>Code <span class="muted">(unique, e.g. WEB-01)</span></span></label>
+      <input type="text" id="code" name="code" required maxlength="32" class="mono"
+             value="{{ form.get('code', '') or (challenge.code if challenge else '') }}">
+    </div>
+
+    <div class="field">
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title" required maxlength="200"
+             value="{{ form.get('title', '') or (challenge.title if challenge else '') }}">
+    </div>
+
+    <div class="field">
+      <label for="category">Category</label>
+      <input type="text" id="category" name="category" required maxlength="64"
+             list="categories"
+             value="{{ form.get('category', '') or (challenge.category if challenge else '') }}">
+      <datalist id="categories">
+        <option value="web"></option>
+        <option value="network"></option>
+        <option value="crypto"></option>
+        <option value="forensics"></option>
+        <option value="reversing"></option>
+      </datalist>
+    </div>
+
+    <div class="field">
+      <label for="team_scope">Team scope</label>
+      <select id="team_scope" name="team_scope">
+        {% set scope = form.get('team_scope', '') or (challenge.team_scope.value if challenge else 'per_team') %}
+        <option value="per_team" {{ 'selected' if scope == 'per_team' }}>per team</option>
+        <option value="global" {{ 'selected' if scope == 'global' }}>global (single instance)</option>
+      </select>
+    </div>
+
+    <div class="field form-wide">
+      <label for="docker_image">Docker image</label>
+      <input type="text" id="docker_image" name="docker_image" maxlength="255" class="mono"
+             placeholder="e.g. ctfx-web-01:latest"
+             value="{{ form.get('docker_image', '') or (challenge.docker_image if challenge else '') }}">
+    </div>
+
+    <div class="field form-wide">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="6"
+             placeholder="The briefing the student sees...">{{ form.get('description', '') or (challenge.description if challenge else '') }}</textarea>
+    </div>
+  </div>
+
+  <div class="check-row">
+    <label class="check" for="enabled">
+      <input type="checkbox" id="enabled" name="enabled"
+             value="1"
+             {{ 'checked' if (challenge and challenge.enabled) or form.get('enabled') is not none }}>
+      Enabled (visible in the student catalogue)
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn">{{ 'Save' if challenge else 'Create challenge' }}</button>
+    <a class="btn" href="/admin/challenges">Cancel</a>
+  </div>
+</form>
+
+{% if challenge %}
+<section class="panel">
+  <h2 class="panel-head">Template flags ({{ flags|length }})</h2>
+  <div class="panel-body">
+    {% if flags %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Flag</th>
+            <th>Case sensitive</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in flags %}
+          <tr>
+            <td><span class="code">{{ f.flag_value }}</span></td>
+            <td>{{ 'yes' if f.case_sensitive else 'no' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="hint">No template flags yet. They are the fallback for a challenge nobody has
+      launched — once an operator starts it, each team gets its own generated ladder.</p>
+    {% endif %}
+
+    <form class="flag-form" method="post" action="/admin/challenges/{{ challenge.id }}/add-flag">
+      <label for="flag_value">New flag</label>
+      <input type="text" id="flag_value" name="flag_value" required maxlength="255" class="mono"
+             placeholder="VIVES{...}">
+      <label class="check" for="case_sensitive">
+        <input type="checkbox" id="case_sensitive" name="case_sensitive" value="1">
+        Case sensitive
+      </label>
+      <button type="submit" class="btn btn-small">Add flag</button>
+    </form>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

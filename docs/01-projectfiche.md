@@ -9,30 +9,30 @@ Korte officiële vereistenlijst van Project 6 — Cyber Range & CTF. Detail staa
 | Project | Cyber Range CTF (Project 6) |
 | Team | Simon Moyaert & Jules Declercq |
 | Product Owner | Mathieu Leroy |
-| Dev-periode | 13 november 2026 (week 7) – 18 december 2026 (week 12) |
+| Dev-periode | 13 november 2026 – 3 januari 2027 |
 | Infrastructuur | VM 650 (10.20.238.211) op Proxmox Smith-box |
-| Platform | Debian 13, rootless Docker, CTFd, MariaDB, Redis, Nginx, SSH-gateway |
+| Platform | Debian 13, rootless Docker, CTFx (FastAPI), MariaDB, Nginx |
 
 ## Must-requirements
 
 1. Afgescheiden CTF-omgeving op VM 650 (Debian 13), geïsoleerd van het campusnetwerk.
-2. CTFd-platform via HTTPS met teamregistratie (4 teams × 3 studenten, CTFd registration via school-e-mail).
-3. Persoonlijke, geïsoleerde terminal per student via SSH-gateway (poort 2222, public key).
+2. CTFx-platform via HTTPS met zelfregistratie (school-e-mail), dynamische teams (max. 8 leden per team, doel: 4×3).
+3. Persoonlijke, geïsoleerde webshell-terminal per student, bereikbaar via CTFx in de browser (WebSocket + xterm.js; geen SSH).
 4. Zes challenges (web ×2, forensics ×2, cryptography ×2), via Docker.
-5. Maximaal één actieve challenge tegelijk, automatisch gestart door de controller.
+5. Handmatig gestarte challenges door de operator (max. één tegelijk per team).
 6. Per launch unieke, cryptografisch veilige flags (10 per challenge, genummerd 1–10).
-7. Server-side scoring via custom CTFd-plugin; geen dubbele punten; duplicate flags worden geweigerd.
-8. Automatische stop na 30 minuten + handmatige stop door de operator.
-9. Onafhankelijke noodstop (kill switch) die werkt zonder CTFd.
+7. Server-side scoring in CTFx; geen dubbele punten; duplicate flags worden geweigerd.
+8. Handmatige stop door de operator.
+9. Onafhankelijke noodstop (kill switch) in het CTFx operator-paneel.
 10. Herstart/reset van een challenge = destroy en rebuild van de containers met nieuwe flags.
-11. Monitoring met drempelwaarden en incidentdraaiboek.
+11. Monitoring met audit-log en statusoverzicht in het CTFx platform.
 
 ## Should-requirements
 
-- Dashboard met live scores, resterende tijd en containerstatus.
+- Dashboard met live scores en containerstatus.
 - Back-up van alle blijvende configuratie (inclusief flag-HMAC-sleutel) buiten de VM, met getest herstel.
 - Volledig reproduceerbare installatie via documentatie en deploymentbestanden.
-- Gestructureerde logging van launches, stops, flags en incidenten.
+- Gestructureerde logging van launches, stops, flags en incidenten (audit-log in CTFx).
 
 ## Could-requirements
 
@@ -44,7 +44,7 @@ Korte officiële vereistenlijst van Project 6 — Cyber Range & CTF. Detail staa
 
 - Publieke of campusbrede bereikbaarheid van de CTF-omgeving.
 - Toegang tot het campusnetwerk of tot Smith vanuit de challenge- of teamcontainers.
-- Persoonsgegevensverwerking buiten CTFd-registratie (schoolaccount).
+- Persoonsgegevensverwerking buiten CTFx-registratie (schoolaccount).
 - Onderhoud van de omgeving buiten het afgesproken oplevermoment.
 - Load op het gedeelde netwerk van Smith (alle tests blijven lokaal).
 
@@ -56,14 +56,14 @@ De volledige lijst van 30 criteria is opgenomen in de projectdocumentatie. Kernp
 |---|---|
 | Infrastructuur | Debian 13 op VM 650; resourcebudget gerespecteerd; rootless Docker zonder rootful daemon |
 | Beperkingen | CPU-/geheugen-/PID-limieten aantoonbaar effectief (cgroup v2) |
-| Platform | CTFd via HTTPS; registratie met schoolaccount; 4 teams × 3 unieke accounts |
-| Terminals | Alle 12 studenten openen eigen terminal; teamleden delen container, niet Linux-identiteit |
-| Challenges | 6 werkend; max. 1 tegelijk; 10 flags per challenge; unieke flags per launch |
+| Platform | CTFx via HTTPS; zelfregistratie met schoolaccount; dynamische teams (max. 8) |
+| Terminals | Alle studenten openen eigen webshell via CTFx (WebSocket); teamleden delen container |
+| Challenges | 6 werkend; max. 1 per team tegelijk; 10 flags per challenge; unieke flags per launch |
 | Scoring | Correcte punten; geen dubbele punten; oude flags geweigerd |
-| Levenscyclus | Auto-stop na 30 min; handmatige stop; containers correct verwijderd |
+| Levenscyclus | Handmatige start/stop door operator; containers correct verwijderd bij stop |
 | Isolatie | Challengecontainers zonder netwerk; teamisolatie getest; geen toegang tot Docker-socket |
-| Veiligheid | Noodstop onafhankelijk van CTFd; monitoring actief; Smith-netwerkisolatie bevestigd |
-| Robuustheid | Dry-run met 12 gebruikers geslaagd; back-up en herstel getest; shared-kernel-risico formeel aanvaard |
+| Veiligheid | Noodstop in CTFx; audit-log actief; Smith-netwerkisolatie bevestigd |
+| Robuustheid | Test met 12 gebruikers geslaagd; back-up en herstel getest; shared-kernel-risico formeel aanvaard |
 
 ## Milestones
 
@@ -71,7 +71,7 @@ De volledige lijst van 30 criteria is opgenomen in de projectdocumentatie. Kernp
 |---|---|
 | 7 | Conceptuitwerking, regels, leerdoelen, risicokader. |
 | 8 | Isolatieontwerp, veilige en gelimiteerde Dockeromgeving. |
-| 9 | CTFd Platform en challengeprototypes. |
+| 9 | Eerste CTF-platform (CTFd) en challengeprototypes. |
 | 10 | Zes challenges, reset, monitoring, escape-tests, en runbooks. |
-| 11 | Gesloten dry-run en fixes. |
+| 11 | Migratie naar CTFx-platform, eigen webshell, audit. |
 | 12 | Goedgekeurde CTF of volledige simulatie, write-ups en cleanup. |

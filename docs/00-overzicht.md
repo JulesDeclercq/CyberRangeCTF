@@ -1,37 +1,52 @@
-# Project 6 — Cyber Range & CTF: overzicht
+# Project 6 — Cyber Range & CTF
 
-## Beschrijving
+## Het idee
 
-Dit project is een CTF-omgeving op de Proxmox Smith-box als labo-omgeving voor studenten. Deze omgeving is een geïsoleerd netwerkdomein waarin teams van studenten live security-challenges kunnen uitvoeren onder controle en monitoring van een docent/operator.
+We bouwen een CTF-omgeving ("Capture The Flag") waarin studententeams live security-challenges oplossen — denk aan het analyseren van een aanval, het kraken van zwakke encryptie, of het achterhalen wat er is gebeurd via logboeken. Alles draait op een geïsoleerde VM binnen het schoolnetwerk (de "Smith-box" op Proxmox), zodat er geen enkele kans is dat iets naar buiten lekt of campusdiensten raakt.
 
-## Doelgroep & spelregels
+ Studenten registreren zelf met hun schoolmail, krijgen automatisch een team, lossen challenges op via een webterminal in hun browser, en geven flags in op het platform. De operator (jules of simon) start en stopt challenges, bekijkt live status en scorebord, en heeft een noodstop paraat.
 
-- **Deelnemers:** Gericht op 12 studenten (vier teams van drie) te kunnen ondersteunen, elk met een eigen teamcontainer en per speler een eigen SSH-terminal.
-- **Operators:** Docenten, en onszelf gedurende development, staan in voor het starten/stoppen van challenges, volgen van status, scores en incidenten, en bedienen van de kill switch.
-- **Spelregels:** Spelers hebben geen toegang tot Smith-beheer, andere groepen, of campusdiensten; geen echte credentials of persoonsgegevens; alle tooling uitsluitend binnen de goedgekeurde scope; bij twijfel over rechten of onverwachte effecten buiten de range direct stoppen en de docent informeren.
+Het platform heet **CTFx**. Het is volledig op maat gebouwd (FastAPI) en heeft CTFd vervangen — zie het [architectuurdokument](08-architectuur-eigen-platform.md) voor de motivatie daarachter.
 
-## Scope
+## Wie doet wat?
 
-**Wél in scope:** Debian 13 VM, rootless Docker, CTFd, MariaDB en Redis, eigen controller, CTFd-plugin, SSH-gateway, zes challenges, dynamische flags, automatische scoring, operator-interface, automatische timer, monitoring en logging, de kill-switchprocedure, reproduceerbare deployment, en de documentatie met acceptatietests.
+| Rol | Wie | Wat |
+|---|---|---|
+| **Spelers** | 12 studenten (4 teams × 3) | Registreren, lossen challenges op, geven flags in |
+| **Operators** | jules + simon (+ docent voor acceptatie) | Starten/stoppen challenges, monitoren, noodstop |
+| **Product owner** | Mathieu Leroy | Vereisten, planning, acceptatie |
 
-**Niet in scope:** Toegang tot publieke doelen of het campusnetwerk, malware/persistence/C2 buiten de range, echte persoonsgegevens, challenges met internettoegang tijdens exploitatie, en het gebruik van tools of instructies buiten het afgesproken evenement.
+## Spelregels
 
-De volledige scope, doelgroep en spelregels moeten vóór de buildfase **schriftelijk goedgekeurd** worden. Zie de [projectfiche](01-projectfiche.md).
+- Geen toegang tot Smith-beheer, andere teams, of campusdiensten.
+- Geen echte credentials of persoonsgegevens in de omgeving.
+- Alle tools uitsluitend binnen de goedgekeurde scope gebruiken.
+- Bij twijfel of onverwacht gedrag: direct stoppen en de docent verwittigen.
+
+## Wat valt eronder? (scope)
+
+**Wel:** Debian 13 VM, rootless Docker, CTFx-platform, MariaDB, webshell (WebSocket/xterm.js), zes challenges, dynamische flags, automatische scoring, operator-paneel, monitoring, noodstop, reproduceerbare deploy, documentatie + acceptatietests.
+
+**Niet:** Toegang tot publieke doelen of campusnetwerk, malware/persistence/C2 buiten de range, echte persoonsgegevens, challenges die internet nodig hebben tijdens exploitatie.
+
+Deze scope moet vóór de buildfase schriftelijk goedgekeurd zijn. Zie de [projectfiche](01-projectfiche.md) voor de volledige versie.
 
 ## Doelstellingen
 
-1. Volledige isolatie van de CTF-omgeving.
-2. Vier teams, drie spelers per team, elk team een eigen container.
-3. Zes challenges over drie categorieën.
-4. Centraal CTF-interface met registratie en scorebord.
-5. Per speler een eigen terminal via SSH.
+1. Volledige isolatie — geen escape naar host of campus.
+2. Vier teams, elk met een eigen container en eigen webshell per speler.
+3. Zes challenges over drie categorieën: web (×2), forensics (×2), cryptography (×2).
+4. Zelfregistratie met vives-mail, dashboard, scorebord.
+5. Webshell-terminal via de browser (WebSocket + xterm.js) — geen SSH.
 6. Unieke, dynamische flags per team en per lancering.
-7. Automatische, server-side scoring.
-8. Automatisch starten en stoppen van de CTF.
-9. Operator-interface met status, scores en kill switch.
-10. Veilige infrastructuur (geen escape naar host of campus).
-11. Reproduceerbare, resetbare omgeving.
+7. Server-side scoring; geen duplicate-submissions.
+8. Operator kan handmatig starten, stoppen, relaunchen.
+9. Operator-paneel met live status, audit-log en noodstop.
+10. Veilige infrastructuur met aantoonbare isolatie.
+11. Volledig reproduceerbaar en resetbaar.
 
-## Final Deliverable
+## Watleveren we op?
 
-De final deliverable omvat een demo van maximaal 25 minuten (context, ontwerp, gebruikersflow, beheerflow, failure scenario, overdracht) plus een bewijsdossier: goedgekeurd charter en scope, architectuur-/netwerkdiagrammen, VM-register en gemeten resourcebudget, deploymentcode zonder secrets, rollenmatrix en firewallregels, functionele acceptatietests en gebruikersfeedback, monitoring en logs, back-up- en herstelbewijs, runbooks, issues/PR's/beslissingslog en een cleanup- of overdrachtsplan. Projectspecifieke leverables: netwerk- en trustboundarydiagram, threat model, challengecatalogus, escape-testbewijs, draaiboek, geanonimiseerd incidentlog, feedbackanalyse en cleanupbewijs.
+Een demo van maximaal 25 minuten (context, ontwerp, gebruikersflow, beheerflow, failure-scenario, overdracht), plus een bewijsdossier met: goedgekeurd charter, architectuur- en netwerkdiagrammen, resourcebudget, deploymentcode (zonder secrets), rollenmatrix, firewallregels, functionele acceptatietests, monitoring, back-up/herstelbewijs, runbooks, issues/beslissingslog, cleanupbewijs, threat model, challengecatalogus, draaiboek, geanonimiseerd incidentlog, feedbackanalyse en escape-testbewijs.
+
+Alle spelers en operatoren werken uitsluitend via `https://cyberrange.ctf` — geen SSH, geen keys, geen ttyd.

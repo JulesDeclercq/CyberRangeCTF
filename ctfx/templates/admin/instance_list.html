@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Instances — Manage — CTFx{% endblock %}
+{% block content %}
+
+<h1>Instances</h1>
+
+{% if message %}
+<p class="feedback-ok">{{ message }}</p>
+{% endif %}
+{% if error %}
+<p class="feedback-err">{{ error }}</p>
+{% endif %}
+
+<section class="panel">
+  <h2 class="panel-head">Start an instance</h2>
+  <div class="panel-body">
+    {# One line: challenge, scope (all teams or a hand-picked set), then Launch. #}
+    <form class="instance-launch" method="post" action="/admin/instances/launch"
+          id="launch-form">
+      <div class="launch-line">
+        <div class="field">
+          <label for="challenge_code">Challenge</label>
+          <select id="challenge_code" name="challenge_code" required>
+            {% for c in challenges %}
+            <option value="{{ c.code }}">{{ c.code }} — {{ c.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="scope">Run for</label>
+          <select id="scope" name="scope" onchange="toggleTeams()">
+            <option value="all">All teams</option>
+            <option value="select">Select teams…</option>
+          </select>
+        </div>
+        <button type="submit" class="btn">Launch</button>
+      </div>
+      <div class="team-picker" id="team-picker" hidden>
+        {% for t in teams %}
+        <label class="check">
+          <input type="checkbox" name="team_ids" value="{{ t.id }}"> {{ t.name }}
+        </label>
+        {% endfor %}
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  // Reveal the team checkboxes only when "Select teams…" is chosen.
+  // No `required` flags: any single checked team is a valid selection, and
+  // an empty one is rejected by the route with a clear message.
+  function toggleTeams() {
+    var scope = document.getElementById('scope').value;
+    document.getElementById('team-picker').hidden = scope !== 'select';
+  }
+  toggleTeams();
+</script>
+
+<section class="panel">
+  <h2 class="panel-head">All instances ({{ rows|length }})</h2>
+  <div class="table-wrap">
+    <table class="instance-table">
+      <thead>
+        <tr>
+          <th>Container</th>
+          <th>Challenge</th>
+          <th>Team</th>
+          <th>Status</th>
+          <th>Started</th>
+          <th>Stopped</th>
+          <th class="col-actions"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inst, c, t in rows %}
+        <tr>
+          <td class="container-name">{{ inst.container_name }}</td>
+          <td><span class="code">{{ c.code }}</span></td>
+          <td>{{ t.name }}</td>
+          <td>
+            <span class="badge badge-{{ inst.status.value }}" id="badge-{{ inst.id }}">
+              {{ inst.status.value }}
+            </span>
+          </td>
+          <td class="ts">{{ inst.started_at.strftime('%m-%d %H:%M') if inst.started_at else '—' }}</td>
+          <td class="ts">{{ inst.stopped_at.strftime('%m-%d %H:%M') if inst.stopped_at else '—' }}</td>
+          <td class="col-actions row-actions">
+            <button type="button" class="btn btn-small act-check"
+                    data-check="{{ inst.id }}" data-badge="badge-{{ inst.id }}">Check</button>
+            {% if inst.status.value == 'running' %}
+            <form method="post" action="/admin/instances/{{ inst.id }}/stop">
+              <button type="submit" class="btn btn-danger btn-small act-stop">Stop</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="hint">No instances yet — start one above.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  // "Check" re-inspects one container (JSON endpoint) and repaints its badge.
+  document.querySelectorAll("[data-check]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var id = btn.dataset.check;
+      var badge = document.getElementById(btn.dataset.badge);
+      btn.disabled = true;
+      fetch("/admin/instances/" + id + "/check", { method: "POST" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (badge) {
+            badge.textContent = d.status;
+            badge.className = "badge badge-" + (d.status === "running" ? "running"
+              : d.status === "stopped" ? "stopped" : "failed");
+          }
+        })
+        .catch(function () { if (badge) { badge.textContent = "error"; } })
+        .finally(function () { btn.disabled = false; });
+    });
+  });
+</script>
+
+{% endblock %}

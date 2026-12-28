@@ -6,15 +6,15 @@
 |---|---|
 | 7 | Conceptuitwerking, regels, leerdoelen, risicokader. |
 | 8 | Isolatieontwerp, veilige en gelimiteerde Dockeromgeving. |
-| 9 | CTFd Platform en challengeprototypes. |
+| 9 | Eerste CTF-platform (CTFd) en challengeprototypes. |
 | 10 | Zes challenges, reset, monitoring, escape-tests, en runbooks. |
-| 11 | Gesloten dry-run en fixes. |
+| 11 | Migratie naar CTFx-platform, eigen webshell, audit. |
 | 12 | Goedgekeurde CTF of volledige simulatie, write-ups en cleanup. |
 
 ## Risico's
 
-- De planning is krap: week 11 (gesloten dry-run + fixes) en week 12 (event, write-ups, cleanup) hebben de minste marge.
-- Belangrijkste risico's: shared-kernel-risico (indien de school een hypervisor-grens eist, volgt herontwerp), resourcebeperkingen die nog bewezen moeten worden, en het testen van de custom CTFd-plugin.
+- De planning is krap: week 11 (CTFx-platform + audit) en week 12 (event, write-ups, cleanup) hebben de minste marge.
+- Belangrijkste risico's: shared-kernel-risico (indien de school een hypervisor-grens eist, volgt herontwerp), resourcebeperkingen die nog bewezen moeten worden.
 - Go/no-go per week: de milestone van die week moet aantoonbaar bereikt zijn; anders volgt een besluit met de eigenaar en een ingelichte docent.
 
 ## Status bijhouden

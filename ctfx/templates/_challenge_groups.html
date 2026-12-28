@@ -1,0 +1,52 @@
+{# Category sections: the HTMX filter (GET /challenges/fragment) swaps this
+   whole block in place of #challenge-groups. Rendered standalone by the
+   fragment route, included by challenge_list.html. #}
+<div id="challenge-groups">
+  {% for category, challenges in groups %}
+  <section class="category-section">
+    <h2>{{ category }}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Title</th>
+            <th>Scope</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in challenges %}
+          <tr>
+            <td><span class="code">{{ c.code }}</span></td>
+            <td class="strong"><a href="/challenge/{{ c.code }}">{{ c.title }}</a></td>
+            <td>
+              {% if c.team_scope.value == 'global' %}
+              <span class="badge">global</span>
+              {% else %}
+              <span class="badge badge-scope">per team</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if c.code in running %}
+              <span class="badge badge-running">Running for your team</span>
+              {% elif c.code in solved %}
+              <span class="badge badge-ok">✓ solved</span>
+              {% else %}
+              <span class="badge">open</span>
+              {% endif %}
+            </td>
+            <td class="row-actions">
+              <a class="btn btn-small" href="/challenge/{{ c.code }}">View</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% else %}
+  <p class="hint">No challenges found in this category.</p>
+  {% endfor %}
+</div>

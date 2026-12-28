@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Challenges — Manage — CTFx{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <h1>Challenges</h1>
+  <a class="btn" href="/admin/challenges/create">+ New challenge</a>
+</div>
+
+{% if message %}
+<p class="feedback-ok">{{ message }}</p>
+{% endif %}
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Scope</th>
+          <th>Image</th>
+          <th>Flags</th>
+          <th>Instances</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c, flag_count, inst_count in rows %}
+        <tr>
+          <td><span class="code">{{ c.code }}</span></td>
+          <td class="strong">{{ c.title }}</td>
+          <td class="muted">{{ c.category }}</td>
+          <td>
+            {% if c.team_scope.value == 'global' %}
+            <span class="badge">global</span>
+            {% else %}
+            <span class="badge badge-scope">per team</span>
+            {% endif %}
+          </td>
+          <td class="muted">{{ c.docker_image or '—' }}</td>
+          <td>{{ flag_count }}</td>
+          <td>{{ inst_count }}</td>
+          <td>
+            {% if c.enabled %}
+            <span class="badge badge-ok">enabled</span>
+            {% else %}
+            <span class="badge badge-stopped">disabled</span>
+            {% endif %}
+          </td>
+          <td class="row-actions">
+            <a class="btn btn-small" href="/admin/challenges/{{ c.id }}/edit">Edit</a>
+            <form method="post" action="/admin/challenges/{{ c.id }}/toggle-enabled">
+              <button type="submit" class="btn btn-small">
+                {% if c.enabled %}Disable{% else %}Enable{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="hint">No challenges yet. Create one.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

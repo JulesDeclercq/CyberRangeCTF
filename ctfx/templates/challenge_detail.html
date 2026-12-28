@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ challenge.title }} — CTFx{% endblock %}
+{% block content %}
+
+<nav class="breadcrumb"><a href="/challenges">← Challenges</a></nav>
+
+<header class="detail-head">
+  <div class="detail-badges">
+    <span class="badge badge-scope">{{ challenge.category }}</span>
+    {% if challenge.team_scope.value == 'per_team' %}
+    <span class="badge">per team</span>
+    {% endif %}
+    {% if solved %}
+    <span class="badge badge-ok">✓ solved</span>
+    {% endif %}
+    {% if terminal_available %}
+    <span class="badge badge-terminal">terminal</span>
+    {% endif %}
+  </div>
+  <h1><span class="code">{{ challenge.code }}</span> {{ challenge.title }}</h1>
+</header>
+
+<section class="panel">
+  <div class="panel-body desc">{{ challenge.description }}</div>
+</section>
+
+{# F4: live instance box for this team (start/refresh via HTMX).
+   The partial expects `code`; the detail route only provides `challenge`. #}
+{% set code = challenge.code %}
+{% include "_instance_status.html" %}
+
+{# Flag submit area — swaps in place via HTMX on submit. #}
+{% include "_submit_result.html" %}
+
+<script src="/static/copy.js" defer></script>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Assign users — CTFx{% endblock %}
+{% block content %}
+
+<nav class="breadcrumb"><a href="/admin/teams/{{ team.id }}">← {{ team.name }}</a></nav>
+
+<h1>Assign users</h1>
+<p class="hint">Drag a user card into the column of the team they belong to.
+  Dragging back to <strong>Available</strong> removes the user from all teams.</p>
+
+<p id="assign-status" class="assign-status" role="status" aria-live="polite"></p>
+
+<div class="assign-columns">
+  <section class="assign-col">
+    <h2>
+      Available
+      <span class="badge" id="count-available">{{ available|length }}</span>
+    </h2>
+    <ul id="col-available" class="assign-list" data-team-id="">
+      {% for u in available %}
+      <li class="user-card" data-user-id="{{ u.id }}" data-name="{{ u.username }}">
+        {{ u.username }}
+      </li>
+      {% else %}
+      <li class="hint">Everyone is already in a team.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="assign-col">
+    <h2>
+      {{ team.name }}
+      <span class="badge" id="count-members">{{ members|length }}</span>
+    </h2>
+    <ul id="col-members" class="assign-list" data-team-id="{{ team.id }}">
+      {% for m, u in members %}
+      <li class="user-card" data-user-id="{{ u.id }}" data-name="{{ u.username }}">
+        {{ u.username }}
+        {% if m.role.value == 'lead' %}
+        <span class="badge badge-ok">captain</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+  (function () {
+    "use strict";
+
+    var statusEl = document.getElementById("assign-status");
+    var countAvailable = document.getElementById("count-available");
+    var countMembers = document.getElementById("count-members");
+
+    function setStatus(text, cls) {
+      statusEl.textContent = text;
+      statusEl.className = "assign-status " + (cls || "");
+    }
+
+    // A card moved into a column => persist the move server-side. The
+    // endpoint always answers JSON; on failure we roll the whole page back
+    // so both columns stay truthful.
+    function persistMove(card, teamId) {
+      var body = new URLSearchParams();
+      body.set("user_id", card.dataset.userId);
+      body.set("team_id", teamId || "");
+
+      setStatus("Moving…");
+      fetch("/admin/memberships/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString()
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data.ok) {
+            throw new Error(res.data.error || "Move failed.");
+          }
+          setStatus(card.dataset.name + " moved.", "ok");
+          // Refresh counts by reloading: the DB is the single source of truth.
+          window.setTimeout(function () { window.location.reload(); }, 400);
+        })
+        .catch(function (err) {
+      setStatus(err.message, "error");
+          window.setTimeout(function () { window.location.reload(); }, 1200);
+        });
+    }
+
+    function makeSortable(id) {
+      var el = document.getElementById(id);
+      if (!el || typeof Sortable === "undefined") { return; }
+      new Sortable(el, {
+        group: "teams",
+        animation: 150,
+        ghostClass: "sortable-ghost",
+        chosenClass: "sortable-chosen",
+        onAdd: function (evt) {
+          persistMove(evt.item, evt.to.dataset.teamId);
+        }
+      });
+    }
+
+    makeSortable("col-available");
+    makeSortable("col-members");
+  })();
+</script>
+
+{% endblock %}

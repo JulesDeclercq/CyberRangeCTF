@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Teams — CTFx{% endblock %}
+{% block content %}
+
+<h1>Teams</h1>
+
+{% if error %}
+<p class="feedback-err">{{ error }}</p>
+{% endif %}
+
+<section class="panel">
+  <h2 class="panel-head">New team</h2>
+  <div class="panel-body">
+    <form class="inline-form" method="post" action="/admin/teams/create">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" required maxlength="128"
+             placeholder="Team name">
+      <label class="check" for="is_open">
+        <input type="checkbox" id="is_open" name="is_open" value="1">
+        Open team (players can join without an invite code)
+      </label>
+      <button type="submit" class="btn">Create team</button>
+    </form>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="panel-head">All teams</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Team</th>
+          <th>Invite code</th>
+          <th>Members</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for team, member_count in teams %}
+        <tr>
+          <td class="strong">{{ team.name }}</td>
+          <td><span class="code">{{ team.invite_code }}</span></td>
+          <td>{{ member_count }}</td>
+          <td>
+            {% if team.is_open %}
+            <span class="badge badge-ok">open</span>
+            {% else %}
+            <span class="badge">closed</span>
+            {% endif %}
+          </td>
+          <td class="row-actions">
+            <a class="btn btn-small" href="/admin/teams/{{ team.id }}">View</a>
+            <a class="btn btn-small" href="/admin/teams/{{ team.id }}/assignment">Reassign</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="hint">No teams yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script src="/static/copy.js" defer></script>
+{% endblock %}

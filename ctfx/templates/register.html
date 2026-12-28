@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Register — CTFx{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <span class="brand-line">CTFx</span>
+  <h1>Create account</h1>
+
+  {% if errors %}
+  <ul class="error-list">
+    {% for e in errors %}
+    <li>{{ e }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <form method="post" action="/register">
+    <label for="email">Email (vives.be)</label>
+    <input type="email" id="email" name="email" required autofocus
+           placeholder="name@vives.be"
+           value="{{ form.email if form else '' }}">
+
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" required
+           minlength="3" maxlength="32"
+           value="{{ form.username if form else '' }}">
+
+    <label for="password">Password (min. 8 characters)</label>
+    <input type="password" id="password" name="password" required minlength="8">
+
+    <label for="invite_code">Invite code (optional)</label>
+    <input type="text" id="invite_code" name="invite_code"
+           placeholder="e.g. K7QM-4XPD"
+           value="{{ form.invite_code if form else '' }}">
+
+    {% if open_team %}
+    <p class="hint">
+      There is currently an open team: <strong>{{ open_team }}</strong>.
+      Leave the code field empty to join it — or enter an
+      invite code to join a different team.
+    </p>
+    {% else %}
+    <p class="hint">
+      No invite code? Leave the field empty: we will create
+      a team for you and you become its <strong>captain</strong>.
+    </p>
+    {% endif %}
+
+    <button type="submit" class="btn">Register</button>
+  </form>
+
+  <p class="hint">Already have an account? <a href="/login">Log in</a>.</p>
+</div>
+{% endblock %}
